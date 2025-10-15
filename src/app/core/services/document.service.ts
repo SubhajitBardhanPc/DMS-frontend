@@ -16,18 +16,15 @@ export class DocumentService {
     return this.http.post(`${this.apiUrl}/documents/upload`, formData);
   }
 
-  // Search documents
+  // Search documents - UPDATED SIMPLIFIED VERSION
   searchDocuments(criteria: SearchCriteria): Observable<Document[]> {
-    let params = new HttpParams();
-    
     if (criteria.searchType === 'id') {
       // If searching by ID, get single document
       return this.http.get<Document[]>(`${this.apiUrl}/documents/${criteria.searchValue}`);
     } else {
-      // If searching by tag, use filter
-      params = params.set('filter', JSON.stringify({
-        [criteria.searchType]: criteria.searchValue
-      }));
+      // Simplified: Just send search parameter
+      let params = new HttpParams();
+      params = params.set('search', criteria.searchValue);
       return this.http.get<Document[]>(`${this.apiUrl}/documents`, { params });
     }
   }
