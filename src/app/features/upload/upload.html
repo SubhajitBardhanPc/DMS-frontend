@@ -1,1 +1,177 @@
-<p>upload works!</p>
+<div class="upload-container">
+  <div class="upload-header">
+    <h1>Document Upload</h1>
+    <p class="subtitle">Upload document packages in ZIP format containing CSV metadata and PDF files</p>
+  </div>
+
+  <!-- Instructions Section -->
+  <div class="instructions-section">
+    <div class="instructions-card">
+      <h3 class="instructions-title">File Package Requirements</h3>
+      
+      <div class="package-structure">
+        <div class="structure-item">
+          <div class="structure-icon">📦</div>
+          <div class="structure-content">
+            <h4>ZIP Archive Structure</h4>
+            <p>Your ZIP file must contain:</p>
+            <ul>
+              <li><strong>metadata.csv</strong> - Document metadata file</li>
+              <li><strong>PDF files</strong> - Document files referenced in CSV</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="csv-instructions">
+        <h4>CSV File Format</h4>
+        <div class="code-block">
+          <div class="code-header">
+            <span>metadata.csv format</span>
+            <button class="copy-btn" (click)="copyCSVTemplate()">Copy Template</button>
+          </div>
+          <pre class="csv-template">Title,Description,Tag1,Tag2,Tag3,Upload Date,PDF Filename
+Land Records Policy,A document on land record policies,policy,land,government,2025-02-23,land_policy.pdf
+Tax Regulations 2025,Updated tax regulations for 2025,tax,regulations,finance,2025-01-15,tax_regulations.pdf
+Environmental Guidelines,Environmental protection guidelines,environment,guidelines,policy,2025-01-10,environment_guidelines.pdf</pre>
+        </div>
+        
+        <div class="format-notes">
+          <div class="note-item">
+            <strong>Required Columns:</strong> Title, Description, Tag1, Tag2, Tag3, Upload Date, PDF Filename
+          </div>
+          <div class="note-item">
+            <strong>Date Format:</strong> YYYY-MM-DD (e.g., 2025-02-23)
+          </div>
+          <div class="note-item">
+            <strong>PDF Filename:</strong> Must match exactly with files in ZIP
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload Section -->
+  <div class="upload-section">
+    <div class="upload-card">
+      <div class="upload-area" 
+           (dragover)="onDragOver($event)"
+           (dragleave)="onDragLeave($event)"
+           (drop)="onDrop($event)"
+           [class.drag-over]="!isUploading && !uploadSuccess"
+           [class.uploading]="isUploading"
+           [class.success]="uploadSuccess">
+        
+        <!-- Uploading State -->
+        <div *ngIf="isUploading" class="upload-status">
+          <div class="status-content">
+            <div class="progress-indicator">
+              <div class="spinner"></div>
+            </div>
+            <div class="status-text">
+              <h3>Processing Upload</h3>
+              <p>Uploading and processing your document package...</p>
+              <div class="progress-container">
+                <div class="progress-bar">
+                  <div class="progress-fill" [style.width.%]="uploadProgress"></div>
+                </div>
+                <span class="progress-text">{{ uploadProgress }}%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Success State -->
+        <div *ngIf="uploadSuccess && !isUploading" class="success-status">
+          <div class="status-content">
+            <div class="success-indicator">
+              <div class="checkmark">✓</div>
+            </div>
+            <div class="status-text">
+              <h3>Upload Successful</h3>
+              <p>Your document package has been processed successfully.</p>
+              <p class="success-detail">All documents are now available in the system.</p>
+            </div>
+          </div>
+          <div class="success-actions">
+            <button class="btn btn-primary" (click)="resetForm()">
+              Upload Another Package
+            </button>
+          </div>
+        </div>
+
+        <!-- Ready State -->
+        <div *ngIf="!isUploading && !uploadSuccess" class="ready-status">
+          <div class="upload-graphic">
+            <div class="upload-icon">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="2"/>
+                <polyline points="14,2 14,8 20,8" stroke="currentColor" stroke-width="2"/>
+                <line x1="16" y1="13" x2="8" y2="13" stroke="currentColor" stroke-width="2"/>
+                <line x1="16" y1="17" x2="8" y2="17" stroke="currentColor" stroke-width="2"/>
+                <polyline points="10,9 9,9 8,9" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </div>
+          </div>
+          <div class="upload-instructions">
+            <h3>Select ZIP File</h3>
+            <p>Drag and drop your document package or click to browse</p>
+          </div>
+          
+          <input 
+            type="file" 
+            id="zipFile"
+            (change)="onFileSelected($event)" 
+            accept=".zip"
+            class="file-input"
+            #fileInput>
+          
+          <button class="btn btn-outline" (click)="fileInput.click()">
+            Browse Files
+          </button>
+
+          <!-- Selected File -->
+          <div *ngIf="fileName" class="file-selection">
+            <div class="selected-file">
+              <div class="file-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" stroke="currentColor" stroke-width="2"/>
+                  <polyline points="13,2 13,9 20,9" stroke="currentColor" stroke-width="2"/>
+                </svg>
+              </div>
+              <div class="file-info">
+                <span class="file-name">{{ fileName }}</span>
+                <span class="file-ready">Ready for upload</span>
+              </div>
+              <button class="btn-clear" (click)="resetForm()" title="Remove file">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2"/>
+                  <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upload Button -->
+      <div *ngIf="selectedFile && !isUploading && !uploadSuccess" class="upload-actions">
+        <button (click)="uploadFile()" class="btn btn-primary btn-large">
+          Upload Document Package
+        </button>
+      </div>
+
+      <!-- Status Message -->
+      <div *ngIf="uploadMessage && !uploadSuccess" class="status-message error">
+        <div class="message-content">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+            <line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="2"/>
+            <line x1="12" y1="16" x2="12" y2="16" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <span>{{ uploadMessage }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -8,9 +8,6 @@ export const routes: Routes = [
   },
   { 
     path: 'upload', 
-    loadComponent: () => import('./features/upload/upload.component').then(c => c.Upload)
-    // Ensure that './features/upload/upload.component.ts' exists and exports 'UploadComponent'
-    // If the file is named differently, update the import path accordingly, e.g.:
-    // loadComponent: () => import('./features/upload/upload.component.ts').then(c => c.UploadComponent)
+    loadComponent: () => import('./features/upload/upload.component').then(c => c.UploadComponent) // ✅ Fixed: complete component name
   }
 ];
