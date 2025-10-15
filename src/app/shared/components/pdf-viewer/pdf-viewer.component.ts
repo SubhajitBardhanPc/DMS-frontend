@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-pdf-viewer',
@@ -9,50 +10,67 @@ import { CommonModule } from '@angular/common';
   styleUrls: ['./pdf-viewer.component.css']
 })
 export class PdfViewerComponent {
-  @Input() pdfUrl: string = '';
+  @Input() 
+  set pdfUrl(url: string) {
+    this._pdfUrl = url;
+    this.updateSafeUrl();
+  }
+  get pdfUrl(): string {
+    return this._pdfUrl;
+  }
+  
+  private _pdfUrl: string = '';
+  safePdfUrl: SafeResourceUrl = '';
   isModalOpen = false;
   errorMessage: string = '';
 
-  // Method to open PDF modal with safety checks
+  constructor(private sanitizer: DomSanitizer) {}
+
+  // Update safe URL when pdfUrl changes
+  private updateSafeUrl(): void {
+    if (this._pdfUrl) {
+      let finalUrl = this._pdfUrl;
+      
+      // Construct full URL if it's just a filename
+      if (!this._pdfUrl.startsWith('http') && !this._pdfUrl.startsWith('/')) {
+        finalUrl = `http://localhost:3000/uploads/${this._pdfUrl}`;
+      }
+      
+      // Ensure it's a PDF URL
+      if (!finalUrl.toLowerCase().endsWith('.pdf')) {
+        finalUrl += '.pdf';
+      }
+      
+      this.safePdfUrl = this.sanitizer.bypassSecurityTrustResourceUrl(finalUrl);
+      console.log('PDF URL:', finalUrl);
+    } else {
+      this.safePdfUrl = '';
+    }
+  }
+
   openModal(): void {
-    // Check if PDF URL is provided
     if (!this.pdfUrl) {
-      this.errorMessage = 'No PDF URL provided';
-      console.error('PDF Viewer Error:', this.errorMessage);
+      this.errorMessage = 'No PDF available';
       return;
     }
-
-    // Ensure the URL is properly formatted
-    let finalPdfUrl = this.pdfUrl;
     
-    // If it's just a filename, construct full URL
-    if (!this.pdfUrl.startsWith('http') && !this.pdfUrl.startsWith('/')) {
-      finalPdfUrl = `http://localhost:3000/uploads/${this.pdfUrl}`;
-    }
-    
-    // Update the URL with the corrected one
-    this.pdfUrl = finalPdfUrl;
-    
-    console.log('📄 Opening PDF:', this.pdfUrl);
     this.isModalOpen = true;
     this.errorMessage = '';
   }
 
-  // Method to close the modal
   closeModal(): void {
     this.isModalOpen = false;
-    this.errorMessage = '';
   }
 
-  // Method to handle iframe load errors
+  // Handle iframe loading errors
   onIframeError(): void {
-    this.errorMessage = 'Failed to load PDF document. The file may be missing or inaccessible.';
-    console.error('PDF Load Error:', this.errorMessage);
+    this.errorMessage = 'Failed to load PDF. The file may be missing or inaccessible.';
+    console.error('PDF loading error for URL:', this.pdfUrl);
   }
 
-  // Method to handle iframe load success
+  // Handle iframe loading success
   onIframeLoad(): void {
-    console.log('✅ PDF loaded successfully');
+    console.log('PDF loaded successfully');
     this.errorMessage = '';
   }
 }
