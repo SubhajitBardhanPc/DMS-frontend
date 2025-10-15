@@ -1,0 +1,86 @@
+<div class="search-container">
+  <h2>Document Search</h2>
+  
+  <!-- Search Form -->
+  <div class="search-form">
+    <div class="form-group">
+      <label for="searchType">Search By:</label>
+      <select 
+        id="searchType" 
+        [(ngModel)]="searchCriteria.searchType" 
+        class="form-control"
+      >
+        <option *ngFor="let type of searchTypes" [value]="type.value">
+          {{ type.label }}
+        </option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="searchValue">
+        {{ searchCriteria.searchType === 'id' ? 'Document ID' : 'Search Value' }}:
+      </label>
+      <input 
+        type="text" 
+        id="searchValue" 
+        [(ngModel)]="searchCriteria.searchValue" 
+        class="form-control"
+        placeholder="{{ searchCriteria.searchType === 'id' ? 'Enter document ID' : 'Enter search term' }}"
+      >
+    </div>
+
+    <div class="button-group">
+      <button (click)="onSearch()" [disabled]="isLoading" class="btn btn-primary">
+        {{ isLoading ? 'Searching...' : 'Search' }}
+      </button>
+      <button (click)="onShowAll()" [disabled]="isLoading" class="btn btn-secondary">
+        Show All Documents
+      </button>
+      <button (click)="clearSearch()" class="btn btn-outline">
+        Clear
+      </button>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Results Table -->
+  <div *ngIf="documents.length > 0" class="results-container">
+    <h3>Search Results ({{ documents.length }} documents found)</h3>
+    
+    <table class="documents-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Title</th>
+          <th>Description</th>
+          <th>Tags</th>
+          <th>Date</th>
+          <th>PDF</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let doc of documents">
+          <td class="doc-id">{{ doc.id }}</td>
+          <td class="doc-title">{{ doc.title }}</td>
+          <td class="doc-desc">{{ doc.description }}</td>
+          <td class="doc-tags">
+            <span *ngFor="let tag of doc.tags" class="tag">{{ tag }}</span>
+          </td>
+          <td class="doc-date">{{ doc.date | dateFormat }}</td>
+          <td class="doc-pdf">
+            <app-pdf-viewer [pdfUrl]="doc.pdfUrl"></app-pdf-viewer>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- No Results -->
+  <div *ngIf="documents.length === 0 && !isLoading && !errorMessage" class="no-results">
+    <p>No documents found. Try searching or click "Show All Documents".</p>
+  </div>
+</div>
